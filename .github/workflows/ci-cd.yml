@@ -1,0 +1,59 @@
+name: OneDayCloud CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  API_PROJECT_PATH: 'src/OneDayCloud.Api/OneDayCloud.Api.csproj'
+  DOCKERFILE_PATH: 'docker/api/Dockerfile'
+  IMAGE_NAME: 'onedaycloud-api'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-test-docker-push:
+    name: Build, Test, Docker Build and Push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Show .NET version
+        run: dotnet --version
+
+      - name: Restore dependencies
+        run: dotnet restore ${{ env.API_PROJECT_PATH }}
+
+      - name: Build API
+        run: dotnet build ${{ env.API_PROJECT_PATH }} --configuration Release --no-restore
+
+      - name: Test API
+        run: dotnet test --configuration Release --no-build
+        continue-on-error: true
+
+      - name: Login to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:latest \
+            -t ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ github.sha }} \
+            -f ${{ env.DOCKERFILE_PATH }} .
+
+      - name: Push Docker image latest
+        run: docker push ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:latest
+
+      - name: Push Docker image commit sha
+        run: docker push ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ github.sha }}

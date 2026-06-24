@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: onedaycloud-api
+  namespace: onedaycloud
+  labels:
+    app: onedaycloud-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: onedaycloud-api
+  template:
+    metadata:
+      labels:
+        app: onedaycloud-api
+    spec:
+      containers:
+        - name: onedaycloud-api
+          image: ghcr.io/SEU_USUARIO_GITHUB/onedaycloud-api:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: onedaycloud-api-config
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
