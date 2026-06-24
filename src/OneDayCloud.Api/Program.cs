@@ -41,10 +41,11 @@ app.MapGet("/version", () =>
 {
     return Results.Ok(new
     {
-        version = "1.0.0",
-        build = "local",
+        version = "1.0.1",
+        build = "ci-cd",
         framework = ".NET 10",
-        project = "OneDayCloud"
+        project = "OneDayCloud",
+        message = "Deploy automatizado via GitHub Actions + Kubernetes"
     });
 });
 

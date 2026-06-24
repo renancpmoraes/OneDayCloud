@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: onedaycloud-api
-          image: ghcr.io/SEU_USUARIO_GITHUB/onedaycloud-api:latest
+          image: ghcr.io/renancpmoraes/onedaycloud-api:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
